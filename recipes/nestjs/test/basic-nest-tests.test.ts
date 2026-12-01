@@ -3,7 +3,7 @@ import * as nock from 'nock';
 import { initializeWebServer, stopWebServer } from '../main';
 
 // Configuring file-level HTTP client with base URL will allow
-// all the tests to approach with a shortened syntax
+// all the tests to approach with a shortened syntax (CI conditional trigger test)
 let axiosAPIClient: AxiosInstance;
 
 beforeAll(async () => {
