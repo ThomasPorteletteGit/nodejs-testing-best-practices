@@ -13,9 +13,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      example_app: ${{ steps.filter.outputs.example_app }}
+      recipes: ${{ steps.filter.outputs.recipes }}
+      nestjs: ${{ steps.filter.outputs.nestjs }}
 
     steps:
       - uses: actions/checkout@v4
+      - name: Detect changed folders
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            example_app:
+              - 'example-application/**'
+            recipes:
+              - 'recipes/doc-driven-contract-test/**'
+              - 'recipes/friendly-structure-for-reporting/**'
+            nestjs:
+              - 'recipes/nestjs/**'
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,6 +48,7 @@ jobs:
 
   test-example-application:
     needs: build
+    if: needs.build.outputs.example_app == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -53,6 +70,7 @@ jobs:
 
   test-recipes:
     needs: build
+    if: needs.build.outputs.recipes == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -74,6 +92,7 @@ jobs:
 
   test-nestjs:
     needs: build
+    if: needs.build.outputs.nestjs == 'true'
     runs-on: ubuntu-latest
 
     steps:
