@@ -45,7 +45,7 @@ describe('POST /orders', () => {
 
     //Assert
     expect(receivedAPIResponse).toMatchObject({
-      status: 500,
+      status: 200,
       data: {
         // ️️️✅ Best Practice: Check the existence + data type of dynamic fields
         id: expect.any(Number),
