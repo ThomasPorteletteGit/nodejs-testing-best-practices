@@ -40,7 +40,7 @@ describe('/api', () => {
 
       //Assert
       expect(getResponse).toMatchObject({
-        status: 500,
+        status: 200,
         data: {
           greeting: 'Testing is fun!',
         },
