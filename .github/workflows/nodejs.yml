@@ -13,25 +13,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      example_app: ${{ steps.filter.outputs.example_app }}
-      recipes: ${{ steps.filter.outputs.recipes }}
-      nestjs: ${{ steps.filter.outputs.nestjs }}
 
     steps:
       - uses: actions/checkout@v4
-      - name: Detect changed folders
-        uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            example_app:
-              - 'example-application/**'
-            recipes:
-              - 'recipes/doc-driven-contract-test/**'
-              - 'recipes/friendly-structure-for-reporting/**'
-            nestjs:
-              - 'recipes/nestjs/**'
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -46,9 +30,8 @@ jobs:
             ${{ runner.os }}-node-
       - run: npm i
 
-  test-example-application:
+  test-nestjs:
     needs: build
-    if: needs.build.outputs.example_app == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -66,11 +49,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
       - run: npm i
-      - run: npx jest example-application
+      - run: npm run test:nestjs
 
   test-recipes:
-    needs: build
-    if: needs.build.outputs.recipes == 'true'
+    needs: test-nestjs
     runs-on: ubuntu-latest
 
     steps:
@@ -90,9 +72,8 @@ jobs:
       - run: npm i
       - run: npx jest recipes/doc-driven-contract-test recipes/friendly-structure-for-reporting
 
-  test-nestjs:
-    needs: build
-    if: needs.build.outputs.nestjs == 'true'
+  test-example-application:
+    needs: test-recipes
     runs-on: ubuntu-latest
 
     steps:
@@ -110,4 +91,4 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
       - run: npm i
-      - run: npm run test:nestjs
+      - run: npx jest example-application
